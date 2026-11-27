@@ -289,9 +289,7 @@ export class DecisionService {
             userId,
             {
               completedCases,
-              discoveredCases,
               totalCases: totalPublishedCases,
-              countryCount: discoveredCountries.length,
             },
           );
 

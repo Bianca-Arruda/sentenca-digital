@@ -4,6 +4,7 @@ import type { WindowId } from "@/types/game";
 const items: Array<{ id: WindowId; icon: string; label: string }> = [
   { id: "dashboard", icon: "⚖", label: "Sentença Digital" },
   { id: "cases", icon: "📁", label: "Casos" },
+  { id: "map", icon: "🗺️", label: "Mapa de Casos" },
   { id: "achievements", icon: "🏆", label: "Conquistas" },
   { id: "settings", icon: "ℹ️", label: "Créditos" },
 ];

@@ -96,7 +96,8 @@ export const getCaseDecisions: RequestHandler = async (
     }
 
     response.json({ data: found.decisionOptions });
-  } catch (error) {
+    } catch (error) {
+    console.error('[GET CASE] ERRO AO BUSCAR CASO:', error);
     next(error);
   }
 };

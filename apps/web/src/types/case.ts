@@ -31,6 +31,9 @@ export type EvidenceMetadata = {
   date?: string;
   sourceLabel?: string;
   isFictional?: boolean;
+  layout?: string;
+  enableLens?: boolean;
+  assistantMessage?: string;
 };
 
 export type CaseAccessStatus =

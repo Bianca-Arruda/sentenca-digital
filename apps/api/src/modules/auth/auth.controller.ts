@@ -119,7 +119,7 @@ export async function forgotPasswordController(
 
   response.json({
     message:
-      'Se o e-mail estiver cadastrado, você receberá um link para redefinir sua senha.',
+      'Você receberá um link para redefinir sua senha.',
   });
 }
 

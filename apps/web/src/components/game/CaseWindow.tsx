@@ -21,7 +21,6 @@ export function CaseWindow({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Acompanhamento da investigação para a JU-STINA.
   const [openedEvidenceIds, setOpenedEvidenceIds] = useState<string[]>([]);
   const [currentEvidence, setCurrentEvidence] =
     useState<CaseEvidence | null>(null);
@@ -41,11 +40,17 @@ export function CaseWindow({
           setCaseData(response.data);
         }
       })
-      .catch(() => {
-        if (active) {
-          setError("ARQUIVO BLOQUEADO, CORROMPIDO OU NÃO ENCONTRADO.");
-        }
-      })
+      .catch((requestError) => {
+  console.error("ERRO AO ABRIR ARQUIVO DO CASO:", requestError);
+
+  if (active) {
+    setError(
+      requestError instanceof Error
+        ? requestError.message
+        : "ERRO AO CARREGAR O ARQUIVO."
+    );
+  }
+})
       .finally(() => {
         if (active) {
           setLoading(false);

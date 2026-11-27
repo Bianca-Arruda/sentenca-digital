@@ -50,16 +50,16 @@ export function LoginScreen({ onLogin, onRegister, onForgotPassword, }: LoginScr
               <PixelButton type="submit" disabled={loading}>{loading ? 'CONETANDO...' : 'ENTRAR'}</PixelButton>
               <PixelButton type="button" onClick={() => { setEmail(''); setPassword(''); setError(''); }} disabled={loading}>CANCELAR</PixelButton>
             </div>
-          </form> 
+          </form>
           <div className="login-links">
-            <button type="button" onClick={onRegister}>CRIAR CONTA</button> {/* 
+            <button type="button" onClick={onRegister}>CRIAR CONTA</button>
             <span>·</span>
             <button
               type="button"
               onClick={onForgotPassword}
             >
               ESQUECI SENHA
-            </button> */}
+            </button>
           </div>
           <div className="system-online"><span /> SISTEMA ONLINE / AUTENTICAÇÃO SEGURA</div>
         </div>

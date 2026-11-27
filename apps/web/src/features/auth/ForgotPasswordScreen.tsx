@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from 'react';
 import { PixelButton } from '@/components/system/PixelButton';
+import { apiRequest } from '@/lib/api';
 
 interface ForgotPasswordScreenProps {
   onBack: () => void;
@@ -23,7 +24,7 @@ export function ForgotPasswordScreen({
     setError('');
     setMessage('');
     setLoading(true);
-
+/*
     try {
       const response = await fetch(
         'http://localhost:3333/api/auth/forgot-password',
@@ -45,6 +46,25 @@ export function ForgotPasswordScreen({
           data.message || 'Não foi possível solicitar a recuperação.',
         );
       }
+
+      setMessage(data.message);
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : 'ERRO DE COMUNICAÇÃO.',
+      );
+    } finally {
+      setLoading(false);
+    }*/
+    try {
+      const data = await apiRequest<{ message: string }>(
+        '/auth/forgot-password',
+        {
+          method: 'POST',
+          body: JSON.stringify({ email }),
+        },
+      );
 
       setMessage(data.message);
     } catch (requestError) {

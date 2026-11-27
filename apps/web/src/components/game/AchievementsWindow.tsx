@@ -31,7 +31,7 @@ export function AchievementsWindow({ refreshKey = 0 }: { refreshKey?: number }) 
       <div className="program-menubar"><span>Arquivo</span><span>Exibir</span></div>
       <div className="achievement-summary">
         <strong> ARQUIVO DE CONQUISTAS </strong>
-        <span> - {unlockedCount} / {achievements.length} desbloqueada</span>
+        <span> - {unlockedCount} / {achievements.length} desbloqueada(s)</span>
       </div>
       <div className="achievement-grid">
         {achievements.map((achievement) => (

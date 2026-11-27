@@ -1,7 +1,13 @@
-
-
+/*
 import 'dotenv/config';
+*/
+import dotenv from 'dotenv';
+import path from 'node:path';
 import { z } from 'zod';
+
+dotenv.config({
+  path: path.resolve(__dirname, '../../.env'),
+});
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -22,7 +28,13 @@ const envSchema = z.object({
     .enum(['lax', 'strict', 'none'])
     .default('lax'),
 
-  RESEND_API_KEY: z.string().min(1),
+  SMTP_HOST: z.string().min(1).default('smtp.gmail.com'),
+
+  SMTP_PORT: z.coerce.number().int().positive().default(465),
+
+  SMTP_USER: z.string().email(),
+
+  SMTP_PASS: z.string().min(1),
 
   EMAIL_FROM: z.string().min(1),
 

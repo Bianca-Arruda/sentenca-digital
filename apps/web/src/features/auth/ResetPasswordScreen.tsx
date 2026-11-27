@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from 'react';
 import { PixelButton } from '@/components/system/PixelButton';
+import { apiRequest } from '@/lib/api';
 
 interface ResetPasswordScreenProps {
   token: string;
@@ -43,27 +44,10 @@ export function ResetPasswordScreen({
     setLoading(true);
 
     try {
-      const response = await fetch(
-        'http://localhost:3333/api/auth/reset-password',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            token,
-            password,
-          }),
-        },
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          data.message || 'Não foi possível alterar a senha.',
-        );
-      }
+      await apiRequest('/auth/reset-password', {
+        method: 'POST',
+        body: JSON.stringify({ token, password }),
+      });
 
       setMessage(
         'SENHA ALTERADA COM SUCESSO. VOCÊ JÁ PODE VOLTAR AO LOGIN.',
@@ -80,6 +64,24 @@ export function ResetPasswordScreen({
     } finally {
       setLoading(false);
     }
+   try {
+    await apiRequest('/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({ token, password }),
+    });
+
+    setMessage('SENHA ALTERADA COM SUCESSO. VOCÊ JÁ PODE VOLTAR AO LOGIN.');
+    setPassword('');
+    setConfirmPassword('');
+  } catch (requestError) {
+    setError(
+      requestError instanceof Error
+        ? requestError.message
+        : 'ERRO DE COMUNICAÇÃO.',
+    );
+  } finally {
+    setLoading(false);
+  }
   }
 
   return (

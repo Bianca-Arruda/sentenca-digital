@@ -30,9 +30,14 @@ export class CaseService {
     });
   }
 
+
   async getAccessibleCase(userId: string, identifier: string) {
-    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(identifier);
-    const found = isUuid ? await repository.findPublicById(identifier) : await repository.findPublicByCode(identifier);
+    const isUuid =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(identifier);
+
+    const found = isUuid
+      ? await repository.findPublicById(identifier)
+      : await repository.findPublicByCode(identifier);
 
     if (!found || found.status !== 'PUBLISHED') {
       return null;
@@ -52,32 +57,32 @@ export class CaseService {
       return null;
     }
 
-    const existingUserCase = await prisma.userCase.findUnique({
-      where: { userId_caseId: { userId, caseId: found.id } },
-      select: { id: true, discoveredAt: true },
-    });
-
-    await prisma.userCase.upsert({
-      where: { userId_caseId: { userId, caseId: found.id } },
-      update: {},
-      create: {
-        userId,
-        caseId: found.id,
-        discoveredAt: new Date(),
-      },
-    });
-
-    if (!existingUserCase?.discoveredAt) {
-      await prisma.playerEvent.create({
-        data: {
-          userId,
-          caseId: found.id,
-          type: 'CASE_STARTED',
-          title: 'CASO DESCOBERTO',
-          message: `${found.code} foi adicionado ao seu registro de investigação.`,
-        },
+    // Registra o caso e o evento atomicamente.
+    await prisma.$transaction(async (transaction) => {
+      const result = await transaction.userCase.createMany({
+        data: [
+          {
+            userId,
+            caseId: found.id,
+            discoveredAt: new Date(),
+          },
+        ],
+        skipDuplicates: true,
       });
-    }
+
+      // O evento só é criado quando o registro do caso é novo.
+      if (result.count === 1) {
+        await transaction.playerEvent.create({
+          data: {
+            userId,
+            caseId: found.id,
+            type: 'CASE_STARTED',
+            title: 'CASO DESCOBERTO',
+            message: `${found.code} foi adicionado ao seu registro de investigação.`,
+          },
+        });
+      }
+    });
 
     const [userCase, decision] = await Promise.all([
       prisma.userCase.findUnique({
@@ -92,8 +97,9 @@ export class CaseService {
 
     return {
       ...found,
-      playerStatus: decision || userCase?.isCompleted ? 'COMPLETED' : 'IN_PROGRESS',
-    }; 
+      playerStatus:
+        decision || userCase?.isCompleted ? 'COMPLETED' : 'IN_PROGRESS',
+    };
   }
 
   getEvidence(caseId: string) {

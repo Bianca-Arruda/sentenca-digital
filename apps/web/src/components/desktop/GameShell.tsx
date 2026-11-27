@@ -33,6 +33,7 @@ import { JuStinaWelcome } from '@/components/game/JuStinaWelcome';
 const desktopIcons: DesktopIconData[] = [
   { id: 'cases', label: 'Casos', icon: '📁' },
   { id: 'dashboard', label: 'Sentença Digital', icon: '⚖' },
+  { id: 'map', label: 'Mapa de Casos', icon: '🗺️' },
   { id: 'achievements', label: 'Conquistas', icon: '🏆' },
   { id: 'trash', label: 'Lixeira', icon: '🗑' },
   { id: 'settings', label: 'Créditos', icon: 'ℹ️' },
@@ -142,9 +143,9 @@ export function GameShell() {
       const existing = current.find((window) => window.id === id);
       if (existing)
         return current.map((window) => (window.id === id ? { ...window, minimized: false, zIndex: nextZ } : window));
-      
+
       const meta = getWindowMeta(id);
-      
+
       return [...current, { id, ...meta, zIndex: nextZ, minimized: false }];
     });
     setNextZ((value) => value + 1);
@@ -177,25 +178,42 @@ export function GameShell() {
   }
 
   function selectCase(code: string, title: string) {
-  setSelectedCase({ code, title });
-  setSelectedEvidence(null);
-  setDiscoveredClueIds([]);
-  setDecisionResult(null);
+    setSelectedCase({ code, title });
+    setSelectedEvidence(null);
+    setDiscoveredClueIds([]);
+    setDecisionResult(null);
+    setWindows((current) => {
+      const exists = current.some((window) => window.id === "caseFile");
 
-  setWindows((current) => {
-    const exists = current.some((w) => w.id === 'caseFile');
+      if (exists) {
+        return current.map((window) =>
+          window.id === "caseFile"
+            ? {
+                ...window,
+                title: `${code}.EXE`,
+                minimized: false,
+                zIndex: nextZ,
+              }
+            : window
+        );
+      }
 
-    if (exists) {
-      return current.map((w) =>
-        w.id === 'caseFile'
-          ? { ...w, title: `${code}.EXE`, minimized: false }
-          : w
-      );
-    }
+      const meta = getWindowMeta("caseFile");
 
-    return current;
-  });
-}
+      return [
+        ...current,
+        {
+          id: "caseFile",
+          ...meta,
+          title: `${code}.EXE`,
+          zIndex: nextZ,
+          minimized: false,
+        },
+      ];
+    });
+
+    setNextZ((value) => value + 1);
+  }
 
   function openDecision() {
     if (!selectedCase) return;
@@ -285,7 +303,7 @@ if (stage === 'login') {
       />
     );
   }  if (stage === 'register') return <RegisterScreen onRegister={handleRegister} onBack={() => setStage('login')} />;
-  
+
   if (stage === 'forgot-password') {
     return (
       <ForgotPasswordScreen
@@ -302,12 +320,12 @@ if (stage === 'login') {
         ))}
       </div>
 
-              <div className="window-layer" onClick={(event) => event.stopPropagation()}>
+        <div className="window-layer" onClick={(event) => event.stopPropagation()}>
         {activeWindows.map((window, index) => {
           const handleMouseDown = (e: React.MouseEvent) => {
             const target = e.target as HTMLElement;
             if (!target.closest('.window-titlebar') || target.closest('.window-controls')) return;
-            
+
             e.preventDefault();
             let startX = e.clientX;
             let startY = e.clientY;
@@ -357,6 +375,7 @@ if (stage === 'login') {
                 {renderWindow(window.id, {
                   metrics,
                   progress,
+                  userFullName: currentUser?.name ?? '',
                   openWindow,
                   selectedCase,
                   decisionResult,
@@ -391,7 +410,11 @@ if (stage === 'login') {
               top: '120px',
             }}
           >
-            <EvidenceWindow evidence={selectedEvidence} caseCode={selectedCase?.code} onClose={() => setSelectedEvidence(null)} onClueDiscovered={handleClueDiscovered}/>
+          <EvidenceWindow
+  evidence={selectedEvidence}
+  onClose={() => setSelectedEvidence(null)}
+  onClueDiscovered={handleClueDiscovered}
+/>
           </Window>
         )}
       </div>
@@ -432,6 +455,7 @@ function renderWindow(
   context: {
     metrics: SocietyMetrics;
     progress: ProgressState;
+    userFullName: string;
     openWindow: (id: WindowId) => void;
     selectedCase: { code: string; title: string } | null;
     decisionResult: DecisionResult | null;
@@ -448,8 +472,8 @@ function renderWindow(
 
   switch (cleanId) {
     case 'finalDashboard':
-      return <FinalDashboardWindow progress={context.progress} onDashboard={() => context.openWindow('dashboard')} />;
-    
+      return <FinalDashboardWindow progress={context.progress} userFullName={context.userFullName} onDashboard={() => context.openWindow('dashboard')} />;
+
     case 'dashboard':
       return (
         <DashboardWindow
@@ -460,7 +484,7 @@ function renderWindow(
           onFinal={() => context.openWindow('finalDashboard')}
         />
       );
-    
+
     case 'cases':
       return (
         <CaseArchiveWindow
@@ -470,10 +494,10 @@ function renderWindow(
           }}
         />
       );
-    
+
     case 'computer':
       return <ComputerWindow />;
-    
+
     case 'caseFile':
       return context.selectedCase ? (
         <CaseWindow
@@ -485,7 +509,7 @@ function renderWindow(
       ) : (
         <div className="window-content system-error">NENHUM CASO SELECIONADO.</div>
       );
-    
+
     case 'decision':
       return context.selectedCase ? (
         context.decisionResult ? (
@@ -496,30 +520,30 @@ function renderWindow(
       ) : (
         <div className="window-content system-error">NENHUM CASO SELECIONADO.</div>
       );
-    
+
     case 'realCase':
       return context.decisionResult ? (
         <RealCaseWindow result={context.decisionResult} onContinue={context.onContinueRealCase} />
       ) : (
         <div className="window-content system-error">NENHUM RESULTADO DISPONÍVEL.</div>
       );
-    
+
     case 'map':
       return <MapWindow />;
-    
+
     case 'achievements':
       return <AchievementsWindow refreshKey={context.progress.completedCases} />;
-    
+
     case 'archive':
     case 'readme':
       return <ArchiveWindow />;
-    
+
     case 'settings':
       return <SettingsWindow />;
-    
+
     case 'trash':
       return <TrashWindow />;
-    
+
     default:
       return <div className="window-content p-4 font-mono">ERRO: A janela "{cleanId}" não pôde ser renderizada.</div>;
   }
@@ -562,19 +586,45 @@ function SettingsWindow() {
 
       <h3>CRÉDITOS DE MÍDIA</h3>
       <p><strong>Efeito sonoro:</strong> Pixabay</p>
+
+      <h3>CRÉDITOS DE RECURSOS</h3>
+      <p>
+        <strong>Mapa do Brasil em SVG:</strong>{" "}
+        Fabio Godoy — CodePen.
+        <br />
+        <a
+          href="https://codepen.io/fabiogoodoy/pen/KKyLQo"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Acessar código original
+        </a>
+      </p>
     </div>
   );
 }
 
 function TrashWindow() {
   return (
-    <div className="window-content simple-window">
+    <div className="window-content simple-window trash-window">
       <div className="program-menubar">
         <span>Arquivo</span>
         <span>Editar</span>
+        <span>Exibir</span>
       </div>
+
       <h2>LIXEIRA</h2>
-      <p>Não há itens para exibir.</p>
+
+      <div className="trash-empty">
+        <span className="trash-icon">🗑️</span>
+        <h3>Nenhum item por aqui!</h3>
+        <p>A lixeira está vazia.</p>
+      </div>
+
+      <div className="trash-footer">
+        <span>0 objeto(s)</span>
+        <span>0 byte(s)</span>
+      </div>
     </div>
   );
 }
@@ -585,6 +635,7 @@ function getWindowMeta(id: WindowId): Pick<WindowState, 'title' | 'icon'> {
     dashboard: { title: 'Sentença Digital', icon: '⚖' },
     finalDashboard: { title: 'RELATORIO_FINAL.EXE', icon: '🏁' },
     cases: { title: 'ARQUIVOS_CASOS.EXE', icon: '📁' },
+    map: { title: 'MAPA_DE_CASOS.EXE', icon: '🗺️' },
     achievements: { title: 'CONQUISTAS.EXE', icon: '🏆' },
     settings: { title: 'CRÉDITOS.EXE', icon: 'ℹ️' },
     computer: { title: 'MEU_COMPUTADOR.EXE', icon: '🖥' },

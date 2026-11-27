@@ -60,8 +60,18 @@ export function Taskbar({
         setShowVolumeControl(false);
       }}
     >
-      {soundEnabled && soundVolume > 0 ? '🔊' : '🔇'}
-    </button>
+{soundEnabled && soundVolume > 0 ? (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 9v6h4l5 4V5L7 9H3Z" />
+    <path d="M16 9a5 5 0 0 1 0 6" />
+    <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+  </svg>
+) : (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 9v6h4l5 4V5L7 9H3Z" />
+    <path d="m16 9 5 6m0-6-5 6" />
+  </svg>
+)}    </button>
 
     <button
       type="button"
@@ -104,8 +114,17 @@ export function Taskbar({
     )}
   </div>
 
-  <span className="connection-dot" title="Sistema online" />
-  <span>{time}</span>
+<span className="connection-status" title="Sistema online">
+  <span className="connection-dot" />
+  <span>ONLINE</span>
+</span>
+  <span className="taskbar-clock" title="Horário atual">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </svg>
+  {time}
+</span>
 </div>
 
     </div>
